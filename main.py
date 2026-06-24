@@ -22,8 +22,8 @@ class TrafficSignalApp:
         self.controller = SignalController(config.GREEN_TIME, config.YELLOW_TIME, config.RED_TIME)
         
         # GUI Setup
-        self.canvas = tk.Canvas(window, width=self.video_handler.width, 
-                               height=self.video_handler.height)
+        self.canvas = tk.Canvas(window, width=config.FRAME_WIDTH,
+                               height=config.FRAME_HEIGHT)
         self.canvas.pack()
         
         self.info_frame = tk.Frame(window)
@@ -52,7 +52,10 @@ class TrafficSignalApp:
         frame = self.video_handler.read_frame()
         if frame is None:
             # Create a black frame with the expected dimensions
-            frame = np.zeros((self.video_handler.height, self.video_handler.width, 3), dtype=np.uint8)
+            frame = np.zeros((config.FRAME_HEIGHT, config.FRAME_WIDTH, 3), dtype=np.uint8)
+        # Ensure frame matches the display size
+        if frame.shape[1] != config.FRAME_WIDTH or frame.shape[0] != config.FRAME_HEIGHT:
+            frame = cv2.resize(frame, (config.FRAME_WIDTH, config.FRAME_HEIGHT))
         
         # Process frame
         detections, fg_mask = self.detector.detect(frame)
